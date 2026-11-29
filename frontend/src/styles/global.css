@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./article-page.css";
 @import "./category-page.css";
+@import "./archive-page.css";
 
 :root {
   color-scheme: light;

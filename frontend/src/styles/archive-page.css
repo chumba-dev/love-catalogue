@@ -1,0 +1,20 @@
+.archive-hero{background:#f8efed;border-bottom:1px solid #f0e4e1;padding:2.7rem 0 3rem}
+.archive-shell{width:min(100% - 2.5rem,1152px);margin-inline:auto}
+.archive-breadcrumb{display:inline-block;color:var(--muted);font:600 .75rem Arial,sans-serif;margin-bottom:1.5rem}
+.archive-eyebrow{color:var(--rose);font:700 .68rem Arial,sans-serif;letter-spacing:.19em;text-transform:uppercase;margin:0 0 .7rem}
+.archive-hero h1{font-size:clamp(2.25rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.04em;margin:0}
+.archive-description{max-width:680px;color:var(--muted);font-size:1rem;line-height:1.8;margin:1rem 0 0}
+.archive-count{color:var(--muted);font:600 .76rem Arial,sans-serif;margin:1.15rem 0 0}
+.author-profile{display:flex;align-items:center;gap:1.5rem}
+.author-portrait{width:112px;height:112px;flex:0 0 112px;object-fit:cover;border-radius:50%;border:4px solid #fff}
+.archive-content{padding-top:3rem}
+.archive-section-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding-bottom:1rem;margin-bottom:2rem}
+.archive-section-heading h2{font-size:1.7rem;line-height:1.2;margin:0}
+.archive-section-heading>span{color:var(--muted);font:600 .72rem Arial,sans-serif;white-space:nowrap}
+.archive-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:1.75rem;row-gap:2.6rem}
+.archive-empty{background:#fbf7f5;border:1px solid var(--line);padding:2rem;text-align:center}
+.archive-empty h2{font-size:1.45rem;margin:0 0 .5rem}
+.archive-empty p{color:var(--muted);line-height:1.7;margin:.4rem 0 1rem}
+.archive-empty a{color:var(--rose);font:700 .78rem Arial,sans-serif}
+@media(max-width:800px){.archive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.archive-shell{width:min(100% - 2rem,1152px)}.archive-hero{padding:2rem 0 2.4rem}.author-profile{align-items:flex-start;gap:1rem}.author-portrait{width:82px;height:82px;flex-basis:82px}.archive-grid{grid-template-columns:1fr;row-gap:2rem}.archive-section-heading{align-items:flex-start;flex-direction:column;gap:.5rem}}

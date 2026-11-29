@@ -1,6 +1,7 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
 import ArticleCard from "../../components/ArticleCard.astro";
+import { imageUrl } from "../../lib/images";
 import { sanityConfigured, sanityFetch } from "../../lib/sanity";
 import { authorBySlugQuery } from "../../lib/queries";
 
@@ -11,13 +12,30 @@ export async function getStaticPaths() {
 }
 const { slug } = Astro.params;
 const author = slug ? await sanityFetch<any>(authorBySlugQuery, { slug }).catch(() => null) : null;
+const posts = author?.posts || [];
+const portrait = imageUrl(author?.image, 320);
+const description = author?.bio || `Read articles by ${author?.name || "this author"} on Love Catalogue.`;
 ---
-<MainLayout title={(author?.name || "Author") + " | Love Catalogue"} description={author?.bio || "Articles by this Love Catalogue author."}>
-  <section class="mx-auto max-w-6xl px-5 py-12">
-    <p class="text-xs font-semibold uppercase tracking-[.2em] text-[var(--rose)]">Author</p>
-    <h1 class="mt-3 text-4xl font-bold">{author?.name || "Author"}</h1>
-    {author?.bio && <p class="mt-4 max-w-2xl leading-7 text-[var(--muted)]">{author.bio}</p>}
-    <h2 class="mb-7 mt-12 text-2xl font-bold">Articles by {author?.name || "this author"}</h2>
-    {author?.posts?.length ? <div class="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{author.posts.map((post: any) => <ArticleCard post={post} />)}</div> : <p class="text-[var(--muted)]">No published articles by this author yet.</p>}
+<MainLayout title={(author?.name || "Author") + " | Love Catalogue"} description={description} canonicalUrl={`https://love-catalogue.pages.dev/author/${slug}/`}>
+  <section class="archive-hero author-hero">
+    <div class="archive-shell">
+      <a class="archive-breadcrumb" href="/">Home</a>
+      <p class="archive-eyebrow">Meet the writer</p>
+      <div class="author-profile">
+        {portrait && <img class="author-portrait" src={portrait} alt={author?.name || "Author portrait"} />}
+        <div>
+          <h1>{author?.name || "Author"}</h1>
+          {author?.bio && <p class="archive-description">{author.bio}</p>}
+          <p class="archive-count">{posts.length} {posts.length === 1 ? "published article" : "published articles"}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="archive-shell archive-content">
+    <div class="archive-section-heading">
+      <div><p class="archive-eyebrow">From the author</p><h2>Latest articles</h2></div>
+      <span>{posts.length} {posts.length === 1 ? "article" : "articles"}</span>
+    </div>
+    {posts.length ? <div class="archive-grid">{posts.map((post: any) => <ArticleCard post={post} />)}</div> : <div class="archive-empty"><h2>No articles yet</h2><p>Published articles by this author will appear here.</p><a href="/">Browse the latest stories</a></div>}
   </section>
 </MainLayout>
