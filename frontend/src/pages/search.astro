@@ -1,7 +1,7 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
 ---
-<MainLayout title="Search | Love Catalogue" description="Search articles about love, dating and relationships.">
+<MainLayout title="Search | Love Catalogue" description="Search articles about love, dating and relationships." noindex={true}>
   <section class="search-hero">
     <div class="search-shell">
       <p class="search-eyebrow">Find an article</p>
@@ -64,7 +64,6 @@ import MainLayout from "../layouts/MainLayout.astro";
     function renderResults(query: string, category: string) {
       if (!results || !status) return;
       results.replaceChildren();
-
       const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
       if (!terms.length) {
         status.textContent = "Enter a keyword or phrase to search published articles.";
@@ -79,9 +78,7 @@ import MainLayout from "../layouts/MainLayout.astro";
           post.author?.name || "",
           ...(post.tags || []).map((tag) => tag.title || "")
         ].join(" "));
-        const matchesTerms = terms.every((term) => searchable.includes(term));
-        const matchesCategory = !category || post.category?.title === category;
-        return matchesTerms && matchesCategory;
+        return terms.every((term) => searchable.includes(term)) && (!category || post.category?.title === category);
       });
 
       status.textContent = matches.length
@@ -91,27 +88,20 @@ import MainLayout from "../layouts/MainLayout.astro";
       for (const post of matches) {
         const article = document.createElement("article");
         article.className = "search-result-card";
-
         const categoryLabel = document.createElement("p");
         categoryLabel.className = "search-result-category";
         categoryLabel.textContent = post.category?.title || "Article";
-
         const heading = document.createElement("h2");
         const link = document.createElement("a");
         link.href = `/${encodeURIComponent(post.slug || "")}/`;
         link.textContent = post.title || "Untitled article";
         heading.append(link);
-
         const excerpt = document.createElement("p");
         excerpt.className = "search-result-excerpt";
         excerpt.textContent = post.excerpt || "";
-
         const meta = document.createElement("p");
         meta.className = "search-result-meta";
-        const date = formatDate(post.publishedAt);
-        const author = post.author?.name || "";
-        meta.textContent = [author, date].filter(Boolean).join(" · ");
-
+        meta.textContent = [post.author?.name || "", formatDate(post.publishedAt)].filter(Boolean).join(" · ");
         article.append(categoryLabel, heading);
         if (excerpt.textContent) article.append(excerpt);
         if (meta.textContent) article.append(meta);
@@ -122,19 +112,17 @@ import MainLayout from "../layouts/MainLayout.astro";
     async function loadIndex() {
       if (loaded) return;
       if (status) status.textContent = "Loading articles...";
-      const response = await fetch("/search-index.json");
-      if (!response.ok) throw new Error("Search index request failed");
-      posts = await response.json() as SearchPost[];
+      const response = await fetch("/search-index.json", { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error(`Search index request failed (${response.status})`);
+      const data: unknown = await response.json();
+      if (!Array.isArray(data)) throw new Error("Search index response is invalid");
+      posts = data as SearchPost[];
       loaded = true;
 
       const categories = [...new Set(posts.map((post) => post.category?.title).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b));
       if (categorySelect) {
-        for (const category of categories) {
-          const option = document.createElement("option");
-          option.value = category;
-          option.textContent = category;
-          categorySelect.append(option);
-        }
+        categorySelect.replaceChildren(new Option("All categories", ""));
+        for (const category of categories) categorySelect.append(new Option(category, category));
         categorySelect.disabled = false;
       }
     }
@@ -144,7 +132,6 @@ import MainLayout from "../layouts/MainLayout.astro";
       const query = params.get("q") || "";
       const category = params.get("category") || "";
       if (input) input.value = query;
-      if (categorySelect) categorySelect.value = category;
       if (!query.trim()) {
         if (results) results.replaceChildren();
         if (status) status.textContent = "Enter a keyword or phrase to search published articles.";
@@ -152,6 +139,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       }
       try {
         await loadIndex();
+        if (categorySelect) categorySelect.value = category;
         renderResults(query, category);
       } catch {
         if (status) status.textContent = "Search is temporarily unavailable. Please try again later.";
@@ -160,9 +148,7 @@ import MainLayout from "../layouts/MainLayout.astro";
 
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const query = input?.value.trim() || "";
-      const category = categorySelect?.value || "";
-      updateUrl(query, category);
+      updateUrl(input?.value.trim() || "", categorySelect?.value || "");
       await searchFromUrl();
     });
 

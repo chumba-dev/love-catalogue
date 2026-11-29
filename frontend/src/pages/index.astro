@@ -19,18 +19,30 @@ const categorySections = [
   posts: posts.filter(post => post.category?.slug === category.slug).slice(0, 3),
 }));
 ---
-<MainLayout title="Love Catalogue | Love, Dating & Relationships">
+<MainLayout title="Love Catalogue | Love, Dating & Relationships" description="Thoughtful articles about love, dating, relationships and meaningful connections.">
   <section class="featured-section" aria-label="Featured articles">
     <div class="featured-shell">
       {featured.length ? (
         <div class="featured-carousel" data-featured-carousel>
           <div class="featured-track" data-featured-track>
-            {featured.map(post => {
+            {featured.map((post, index) => {
               const cover = imageUrl(post.mainImage, 1800);
               return (
                 <article class="featured-slide">
-                  <a href={`/${post.slug}/`} class="featured-slide-image" style={cover ? `background-image:url("${cover}")` : undefined} aria-label={`Read ${post.title}`}>
-                    <span class="featured-image-shade"></span>
+                  <a href={`/${post.slug}/`} class="featured-slide-image" aria-label={`Read ${post.title}`}>
+                    {cover ? (
+                      <img
+                        class="featured-slide-photo"
+                        src={cover}
+                        alt={post.mainImage?.alt || post.title || "Featured article"}
+                        width="1800"
+                        height="1000"
+                        loading={index === 0 ? "eager" : "lazy"}
+                        fetchpriority={index === 0 ? "high" : "auto"}
+                        decoding="async"
+                      />
+                    ) : <span class="featured-slide-placeholder" aria-hidden="true"></span>}
+                    <span class="featured-image-shade" aria-hidden="true"></span>
                     <span class="featured-white-panel">
                       {post.category?.title && <span class="featured-category">{post.category.title}</span>}
                       <span class="featured-title">{post.title}</span>
@@ -45,7 +57,10 @@ const categorySections = [
             <>
               <button class="carousel-arrow carousel-prev" type="button" data-featured-prev aria-label="Previous featured article"><span aria-hidden="true">‹</span></button>
               <button class="carousel-arrow carousel-next" type="button" data-featured-next aria-label="Next featured article"><span aria-hidden="true">›</span></button>
-              <div class="carousel-count" aria-live="polite"><span data-featured-current>1</span> / {featured.length}</div>
+              <div class="carousel-controls">
+                <button class="carousel-toggle" type="button" data-featured-toggle aria-pressed="false">Pause slideshow</button>
+                <span class="carousel-count" aria-live="polite" aria-atomic="true"><span data-featured-current>1</span> / {featured.length}</span>
+              </div>
             </>
           )}
         </div>
@@ -65,7 +80,6 @@ const categorySections = [
         </div>
         <a class="section-link" href="/search/">Explore all articles <span aria-hidden="true">→</span></a>
       </div>
-
       {posts.length ? (
         <div class="latest-grid">
           {posts.slice(0, 6).map(post => <ArticleCard post={post} />)}
@@ -98,7 +112,6 @@ const categorySections = [
           <p class="sidebar-note">Mark articles as Featured in Sanity to show your editor's picks here.</p>
         )}
       </section>
-
       <section class="sidebar-block topics-block">
         <p class="eyebrow">Browse by interest</p>
         <h2>Explore Topics</h2>
@@ -135,7 +148,8 @@ const categorySections = [
   .featured-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none}
   .featured-track::-webkit-scrollbar{display:none}
   .featured-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start}
-  .featured-slide-image{position:relative;display:flex;min-height:clamp(340px,42vw,500px);align-items:center;justify-content:center;overflow:hidden;background-color:#eee5e1;background-position:center 38%;background-size:cover;padding:clamp(1rem,4vw,3rem)}
+  .featured-slide-image{position:relative;display:flex;min-height:clamp(340px,42vw,500px);align-items:center;justify-content:center;overflow:hidden;background-color:#eee5e1;padding:clamp(1rem,4vw,3rem)}
+  .featured-slide-photo,.featured-slide-placeholder{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%}
   .featured-image-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,15,15,.28),rgba(20,15,15,.02) 75%);transition:background .3s ease}
   .featured-slide-image:hover .featured-image-shade{background:linear-gradient(90deg,rgba(20,15,15,.38),rgba(20,15,15,.05) 80%)}
   .featured-white-panel{position:relative;z-index:1;display:flex;width:min(100%,460px);flex-direction:column;align-items:flex-start;background:rgba(255,255,255,.97);padding:clamp(1.25rem,3vw,2rem);text-align:left;box-shadow:0 8px 30px rgba(0,0,0,.08)}
@@ -146,7 +160,10 @@ const categorySections = [
   .carousel-arrow:hover{background:#fff;transform:translateY(-50%) scale(1.06)}
   .carousel-arrow span{margin-top:-4px;font-family:Arial,sans-serif;font-size:2rem;line-height:1}
   .carousel-prev{left:14px}.carousel-next{right:14px}
-  .carousel-count{position:absolute;right:1rem;bottom:1rem;z-index:2;padding:.4rem .65rem;background:rgba(255,255,255,.92);color:var(--ink);font-family:Arial,sans-serif;font-size:.7rem;font-weight:700}
+  .carousel-controls{position:absolute;right:1rem;bottom:1rem;z-index:2;display:flex;align-items:center;gap:.6rem}
+  .carousel-toggle,.carousel-count{padding:.45rem .7rem;background:rgba(255,255,255,.95);color:var(--ink);font-family:Arial,sans-serif;font-size:.7rem;font-weight:700}
+  .carousel-toggle{border:0;cursor:pointer}
+  .carousel-toggle:focus-visible,.carousel-arrow:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
   .home-content{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:3.25rem;width:min(100% - 2.5rem,1240px);margin:0 auto;padding:3rem 0 1.5rem}
   .section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.6rem}
   .eyebrow{color:var(--rose);font-family:Arial,sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
@@ -173,42 +190,82 @@ const categorySections = [
   .empty-featured h1,.empty-content h3{font-size:1.4rem;font-weight:700}
   .empty-featured p,.empty-content p{margin-top:.5rem;color:var(--muted);font-size:.9rem;line-height:1.6}
   @media(max-width:850px){.home-content{grid-template-columns:minmax(0,1fr) 245px;gap:2rem}.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:680px){.featured-shell,.category-sections{width:min(100% - 1.25rem,1240px)}.featured-section{padding-top:.75rem}.featured-slide-image{min-height:360px;padding:.85rem;background-position:center}.featured-white-panel{width:min(100%,420px);padding:1.1rem}.carousel-arrow{width:38px;height:38px}.carousel-prev{left:8px}.carousel-next{right:8px}.home-content{display:flex;flex-direction:column;width:min(100% - 2rem,1240px);gap:2.5rem;padding-top:2.25rem}.section-heading{align-items:flex-start}.section-link{margin-top:.25rem}.latest-grid{gap:1.8rem 1rem}.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem 1rem}.category-sections{padding-bottom:2rem}}
-  @media(max-width:420px){.latest-grid,.category-grid{grid-template-columns:1fr}.section-heading{flex-direction:column;align-items:flex-start}.section-link{margin-top:0}}
+  @media(max-width:680px){.featured-shell,.category-sections{width:min(100% - 1.25rem,1240px)}.featured-section{padding-top:.75rem}.featured-slide-image{min-height:360px;padding:.85rem}.featured-white-panel{width:min(100%,420px);padding:1.1rem}.carousel-arrow{width:38px;height:38px}.carousel-prev{left:8px}.carousel-next{right:8px}.home-content{display:flex;flex-direction:column;width:min(100% - 2rem,1240px);gap:2.5rem;padding-top:2.25rem}.section-heading{align-items:flex-start}.section-link{margin-top:.25rem}.latest-grid{gap:1.8rem 1rem}.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem 1rem}.category-sections{padding-bottom:2rem}}
+  @media(max-width:420px){.latest-grid,.category-grid{grid-template-columns:1fr}.section-heading{flex-direction:column;align-items:flex-start}.section-link{margin-top:0}.carousel-controls{right:.5rem;bottom:.5rem}}
+  @media(prefers-reduced-motion:reduce){.featured-track{scroll-behavior:auto}.featured-image-shade,.carousel-arrow{transition:none}}
 </style>
 
 <script>
-  const carousel = document.querySelector("[data-featured-carousel]");
-  const track = carousel?.querySelector("[data-featured-track]");
+  const carousel = document.querySelector<HTMLElement>("[data-featured-carousel]");
+  const track = carousel?.querySelector<HTMLElement>("[data-featured-track]");
   const slides = track ? Array.from(track.children) : [];
-  const previous = carousel?.querySelector("[data-featured-prev]");
-  const next = carousel?.querySelector("[data-featured-next]");
-  const currentLabel = carousel?.querySelector("[data-featured-current]");
+  const previous = carousel?.querySelector<HTMLButtonElement>("[data-featured-prev]");
+  const next = carousel?.querySelector<HTMLButtonElement>("[data-featured-next]");
+  const toggle = carousel?.querySelector<HTMLButtonElement>("[data-featured-toggle]");
+  const currentLabel = carousel?.querySelector<HTMLElement>("[data-featured-current]");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (track && slides.length > 1) {
+  if (carousel && track && slides.length > 1 && toggle) {
     let activeIndex = 0;
-    let timer;
-    const goTo = index => {
-      activeIndex = (index + slides.length) % slides.length;
-      track.scrollTo({ left: activeIndex * track.clientWidth, behavior: "smooth" });
-      if (currentLabel) currentLabel.textContent = String(activeIndex + 1);
+    let timer: number | undefined;
+    let userPaused = reducedMotion.matches;
+    let pointerInside = false;
+    let focusInside = false;
+
+    const updateToggle = () => {
+      const paused = userPaused || pointerInside || focusInside || reducedMotion.matches;
+      toggle.textContent = paused ? "Play slideshow" : "Pause slideshow";
+      toggle.setAttribute("aria-pressed", String(userPaused));
+      toggle.setAttribute("aria-label", paused ? "Play featured slideshow" : "Pause featured slideshow");
     };
-    const stopAutoSlide = () => window.clearInterval(timer);
+
+    const stopAutoSlide = () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      timer = undefined;
+    };
+
     const startAutoSlide = () => {
       stopAutoSlide();
+      updateToggle();
+      if (userPaused || pointerInside || focusInside || reducedMotion.matches) return;
       timer = window.setInterval(() => goTo(activeIndex + 1), 6000);
     };
 
-    previous?.addEventListener("click", () => { goTo(activeIndex - 1); startAutoSlide(); });
-    next?.addEventListener("click", () => { goTo(activeIndex + 1); startAutoSlide(); });
+    const goTo = (index: number) => {
+      activeIndex = (index + slides.length) % slides.length;
+      track.scrollTo({
+        left: activeIndex * track.clientWidth,
+        behavior: reducedMotion.matches ? "auto" : "smooth",
+      });
+      if (currentLabel) currentLabel.textContent = String(activeIndex + 1);
+    };
+
+    previous?.addEventListener("click", () => { goTo(activeIndex - 1); });
+    next?.addEventListener("click", () => { goTo(activeIndex + 1); });
+    toggle.addEventListener("click", () => {
+      userPaused = !userPaused;
+      startAutoSlide();
+    });
+
     track.addEventListener("scroll", () => {
-      activeIndex = Math.round(track.scrollLeft / track.clientWidth);
+      activeIndex = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
       if (currentLabel) currentLabel.textContent = String(activeIndex + 1);
     }, { passive: true });
-    carousel.addEventListener("mouseenter", stopAutoSlide);
-    carousel.addEventListener("mouseleave", startAutoSlide);
-    carousel.addEventListener("focusin", stopAutoSlide);
-    carousel.addEventListener("focusout", startAutoSlide);
+
+    carousel.addEventListener("pointerenter", () => { pointerInside = true; startAutoSlide(); });
+    carousel.addEventListener("pointerleave", () => { pointerInside = false; startAutoSlide(); });
+    carousel.addEventListener("focusin", () => { focusInside = true; startAutoSlide(); });
+    carousel.addEventListener("focusout", (event) => {
+      if (!carousel.contains(event.relatedTarget as Node | null)) {
+        focusInside = false;
+        startAutoSlide();
+      }
+    });
+    reducedMotion.addEventListener("change", (event) => {
+      if (event.matches) userPaused = true;
+      startAutoSlide();
+    });
+
     startAutoSlide();
   }
 </script>

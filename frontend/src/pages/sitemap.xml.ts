@@ -11,19 +11,19 @@ export const GET: APIRoute = async () => {
     ? await Promise.all([
         sanityFetch<{ slug: string }[]>(allPostSlugsQuery).catch(() => []),
         sanityFetch<{ slug: string }[]>(allPageSlugsQuery).catch(() => []),
-        sanityFetch<{ slug: string }[]>(`*[_type == "category" && defined(slug.current)]{"slug": slug.current}`).catch(() => []),
-        sanityFetch<{ slug: string }[]>(`*[_type == "author" && defined(slug.current)]{"slug": slug.current}`).catch(() => []),
-        sanityFetch<{ slug: string }[]>(`*[_type == "tag" && defined(slug.current)]{"slug": slug.current}`).catch(() => []),
+        sanityFetch<{ slug: string }[]>(`*[_type == "category" && defined(slug.current) && count(*[_type == "post" && references(^._id) && defined(publishedAt)]) > 0]{"slug": slug.current}`).catch(() => []),
+        sanityFetch<{ slug: string }[]>(`*[_type == "author" && defined(slug.current) && count(*[_type == "post" && references(^._id) && defined(publishedAt)]) > 0]{"slug": slug.current}`).catch(() => []),
+        sanityFetch<{ slug: string }[]>(`*[_type == "tag" && defined(slug.current) && count(*[_type == "post" && references(^._id) && defined(publishedAt)]) > 0]{"slug": slug.current}`).catch(() => []),
       ])
     : [[], [], [], [], []];
 
   const urls = [
-    `${siteUrl}/`, `${siteUrl}/search/`,
-    ...posts.map(({ slug }) => `${siteUrl}/${slug}/`),
-    ...pages.map(({ slug }) => `${siteUrl}/${slug}/`),
-    ...categories.map(({ slug }) => `${siteUrl}/category/${slug}/`),
-    ...authors.map(({ slug }) => `${siteUrl}/author/${slug}/`),
-    ...tags.map(({ slug }) => `${siteUrl}/tag/${slug}/`),
+    `${siteUrl}/`,
+    ...posts.filter(({ slug }) => Boolean(slug)).map(({ slug }) => `${siteUrl}/${slug}/`),
+    ...pages.filter(({ slug }) => Boolean(slug)).map(({ slug }) => `${siteUrl}/${slug}/`),
+    ...categories.filter(({ slug }) => Boolean(slug)).map(({ slug }) => `${siteUrl}/category/${slug}/`),
+    ...authors.filter(({ slug }) => Boolean(slug)).map(({ slug }) => `${siteUrl}/author/${slug}/`),
+    ...tags.filter(({ slug }) => Boolean(slug)).map(({ slug }) => `${siteUrl}/tag/${slug}/`),
   ];
   const uniqueUrls = [...new Set(urls)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${uniqueUrls.map(url => `  <url><loc>${escapeXml(url)}</loc></url>`).join("\n")}\n</urlset>`;

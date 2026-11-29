@@ -7,6 +7,7 @@ const {
   ogType = "website",
   ogImage,
   structuredData,
+  noindex = false,
 } = Astro.props;
 const canonical = canonicalUrl || new URL(Astro.url.pathname, "https://love-catalogue.pages.dev").toString();
 const schemaText = structuredData ? JSON.stringify(structuredData).replace(/</g, "\\u003c") : "";
@@ -17,6 +18,7 @@ const schemaText = structuredData ? JSON.stringify(structuredData).replace(/</g,
 <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="description" content={description} /><meta name="generator" content={Astro.generator} />
 <meta name="theme-color" content="#ffffff" /><link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex,follow" />}
 <meta property="og:type" content={ogType} /><meta property="og:site_name" content="Love Catalogue" />
 <meta property="og:title" content={title} /><meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} /><meta property="og:locale" content="en_KE" />
@@ -25,7 +27,7 @@ const schemaText = structuredData ? JSON.stringify(structuredData).replace(/</g,
 <meta name="twitter:title" content={title} /><meta name="twitter:description" content={description} />
 {ogImage && <meta name="twitter:image" content={ogImage} />}
 <title>{title}</title>
-<link rel="preconnect" href="https://cdn.sanity.io" />
+<link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
 {schemaText && <script type="application/ld+json" set:html={schemaText} />}
 </head>
 <body>
