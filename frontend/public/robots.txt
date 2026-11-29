@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://love-catalogue.pages.dev/sitemap.xml

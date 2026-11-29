@@ -26,3 +26,7 @@ img { max-width: 100%; height: auto; }
 .prose-content { line-height: 1.85; font-size: 1.08rem; }
 .prose-content h2, .prose-content h3 { margin-top: 2rem; line-height: 1.25; }
 .prose-content p { margin: 1.2rem 0; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
