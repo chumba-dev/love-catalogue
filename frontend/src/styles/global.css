@@ -2,6 +2,7 @@
 @import "./article-page.css";
 @import "./category-page.css";
 @import "./archive-page.css";
+@import "./search-page.css";
 
 :root {
   color-scheme: light;

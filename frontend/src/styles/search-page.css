@@ -1,0 +1,24 @@
+.search-hero{background:#f8efed;border-bottom:1px solid #f0e4e1;padding:3.2rem 0 2.8rem}
+.search-shell{width:min(100% - 2.5rem,1050px);margin-inline:auto}
+.search-eyebrow{color:var(--rose);font:700 .68rem Arial,sans-serif;letter-spacing:.19em;text-transform:uppercase;margin:0 0 .8rem}
+.search-hero h1{font-size:clamp(2.25rem,5vw,3.45rem);line-height:1.08;letter-spacing:-.04em;margin:0}
+.search-intro{color:var(--muted);font-size:1rem;line-height:1.7;margin:1rem 0 0}
+.search-form{display:flex;gap:.7rem;margin-top:1.8rem}
+.search-form input{min-width:0;flex:1;border:1px solid #e5d9d5;background:#fff;padding:.95rem 1rem;font: .95rem Arial,sans-serif;outline:none}
+.search-form input:focus{border-color:var(--rose);box-shadow:0 0 0 2px #a84f6220}
+.search-form button{border:0;background:var(--ink);color:#fff;padding:0 1.8rem;font:700 .82rem Arial,sans-serif;cursor:pointer}
+.search-form button:hover{background:var(--rose)}
+.search-filter-row{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:1rem;font: .78rem Arial,sans-serif;color:var(--muted)}
+.search-filter-row select{min-width:190px;border:1px solid #e5d9d5;background:#fff;padding:.55rem .7rem;color:var(--ink)}
+.search-filter-row select:disabled{opacity:.55}
+.search-clear{border:0;background:transparent;color:var(--rose);font-weight:700;cursor:pointer;padding:.5rem}
+.search-content{padding-top:2rem;padding-bottom:2rem}
+.search-status{font:600 .82rem Arial,sans-serif;color:var(--muted);margin:0 0 1.4rem}
+.search-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
+.search-result-card{border:1px solid var(--line);background:#fff;padding:1.3rem;min-width:0}
+.search-result-category{font:700 .65rem Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--rose);margin:0}
+.search-result-card h2{font-size:1.25rem;line-height:1.35;margin:.55rem 0 0}
+.search-result-card h2 a:hover{color:var(--rose)}
+.search-result-excerpt{font-size:.88rem;line-height:1.7;color:var(--muted);margin:.7rem 0 0}
+.search-result-meta{font: .7rem Arial,sans-serif;color:var(--muted);margin:.9rem 0 0}
+@media(max-width:640px){.search-shell{width:min(100% - 2rem,1050px)}.search-hero{padding:2.4rem 0 2rem}.search-form{flex-direction:column}.search-form button{padding:.9rem}.search-results{grid-template-columns:1fr}.search-filter-row{align-items:flex-start}.search-filter-row select{flex:1;min-width:0}}
