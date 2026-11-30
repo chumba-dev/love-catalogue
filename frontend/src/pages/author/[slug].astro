@@ -1,7 +1,7 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
 import ArticleCard from "../../components/ArticleCard.astro";
-import { imageUrl } from "../../lib/images";
+import { imageUrl, imageSrcSet } from "../../lib/images";
 import { sanityConfigured, sanityFetch } from "../../lib/sanity";
 import { authorBySlugQuery } from "../../lib/queries";
 
@@ -14,6 +14,7 @@ const { slug } = Astro.params;
 const author = slug ? await sanityFetch<any>(authorBySlugQuery, { slug }).catch(() => null) : null;
 const posts = author?.posts || [];
 const portrait = imageUrl(author?.image, 320);
+const portraitSrcSet = author?.image ? imageSrcSet(author.image, [96, 160, 240, 320]) : "";
 const description = author?.bio || `Read articles by ${author?.name || "this author"} on Love Catalogue.`;
 ---
 <MainLayout title={(author?.name || "Author") + " | Love Catalogue"} description={description} canonicalUrl={`https://love-catalogue.pages.dev/author/${slug}/`}>
@@ -22,7 +23,19 @@ const description = author?.bio || `Read articles by ${author?.name || "this aut
       <a class="archive-breadcrumb" href="/">Home</a>
       <p class="archive-eyebrow">Meet the writer</p>
       <div class="author-profile">
-        {portrait && <img class="author-portrait" src={portrait} alt={author?.name || "Author portrait"} />}
+        {portrait && (
+          <img
+            class="author-portrait"
+            src={portrait}
+            srcset={portraitSrcSet}
+            sizes="(max-width: 560px) 82px, 112px"
+            alt={author?.name || "Author portrait"}
+            width="320"
+            height="320"
+            loading="lazy"
+            decoding="async"
+          />
+        )}
         <div>
           <h1>{author?.name || "Author"}</h1>
           {author?.bio && <p class="archive-description">{author.bio}</p>}

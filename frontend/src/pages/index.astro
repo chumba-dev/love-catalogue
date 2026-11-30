@@ -3,7 +3,7 @@ import MainLayout from "../layouts/MainLayout.astro";
 import ArticleCard from "../components/ArticleCard.astro";
 import { sanityConfigured, sanityFetch } from "../lib/sanity";
 import { homePostsQuery, featuredPostsQuery } from "../lib/queries";
-import { imageUrl } from "../lib/images";
+import { imageUrl, imageSrcSet } from "../lib/images";
 
 const posts = sanityConfigured ? await sanityFetch<any[]>(homePostsQuery).catch(() => []) : [];
 const featuredPosts = sanityConfigured ? await sanityFetch<any[]>(featuredPostsQuery).catch(() => []) : [];
@@ -27,6 +27,7 @@ const categorySections = [
           <div class="featured-track" data-featured-track>
             {featured.map((post, index) => {
               const cover = imageUrl(post.mainImage, 1800);
+              const coverSrcSet = imageSrcSet(post.mainImage, [640, 960, 1280, 1600, 1800]);
               return (
                 <article class="featured-slide">
                   <a href={`/${post.slug}/`} class="featured-slide-image" aria-label={`Read ${post.title}`}>
@@ -34,6 +35,8 @@ const categorySections = [
                       <img
                         class="featured-slide-photo"
                         src={cover}
+                        srcset={coverSrcSet}
+                        sizes="(max-width: 700px) 100vw, 1240px"
                         alt={post.mainImage?.alt || post.title || "Featured article"}
                         width="1800"
                         height="1000"
