@@ -1,14 +1,24 @@
 ---
-import { imageUrl } from "../lib/images";
+import { imageUrl, imageSrcSet } from "../lib/images";
 const { post } = Astro.props;
 const href = `/${post.slug}/`;
 const cover = imageUrl(post.mainImage, 720);
+const coverSrcSet = imageSrcSet(post.mainImage, [360, 540, 720, 960]);
 ---
 <article class="group">
   <a href={href} class="block overflow-hidden bg-[#f5efec]">
     {cover ? (
-      <img src={cover} alt={post.mainImage?.alt || post.title} loading="lazy"
-        class="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.02]" />
+      <img
+        src={cover}
+        srcset={coverSrcSet}
+        sizes="(max-width: 560px) 100vw, (max-width: 800px) 50vw, 360px"
+        alt={post.mainImage?.alt || post.title}
+        width="720"
+        height="450"
+        loading="lazy"
+        decoding="async"
+        class="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+      />
     ) : (
       <div class="aspect-[16/10] w-full bg-gradient-to-br from-[#f7e9e8] to-[#eee3df]"></div>
     )}
