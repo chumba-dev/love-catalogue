@@ -8,7 +8,7 @@ import {
   pageBySlugQuery,
   relatedPostsQuery,
 } from "../lib/queries";
-import { imageUrl } from "../lib/images";
+import { imageUrl, imageSrcSet } from "../lib/images";
 import { toHTML } from "@portabletext/to-html";
 
 const siteUrl = "https://love-catalogue.pages.dev";
@@ -40,7 +40,13 @@ const page = contentType === "page" && slug
 if (!post && !page) return Astro.redirect("/404");
 
 const cover = post ? imageUrl(post.mainImage, 1600) : "";
+const coverSrcSet = post
+  ? imageSrcSet(post.mainImage, [640, 960, 1280, 1600, 1920])
+  : "";
 const authorImage = post?.author?.image ? imageUrl(post.author.image, 160) : "";
+const authorImageSrcSet = post?.author?.image
+  ? imageSrcSet(post.author.image, [96, 160, 240])
+  : "";
 const content = post || page;
 const bodyHtml = content?.body?.length ? toHTML(content.body) : "";
 const pageTitle = post ? (post.seoTitle || post.title) : (page.seoTitle || page.title);
@@ -104,7 +110,17 @@ const articleSchema = post ? {
 
         <div class="article-byline">
           {authorImage && (
-            <img class="article-author-image" src={authorImage} alt="" width="48" height="48" />
+            <img
+              class="article-author-image"
+              src={authorImage}
+              srcset={authorImageSrcSet}
+              sizes="48px"
+              alt=""
+              width="48"
+              height="48"
+              loading="lazy"
+              decoding="async"
+            />
           )}
           <div>
             <div class="article-author-name">
@@ -122,7 +138,16 @@ const articleSchema = post ? {
 
       {cover && (
         <figure class="article-cover">
-          <img src={cover} alt={post.imageAlt || post.title} fetchpriority="high" />
+          <img
+            src={cover}
+            srcset={coverSrcSet}
+            sizes="(max-width: 700px) 100vw, 1000px"
+            alt={post.imageAlt || post.title}
+            width="1600"
+            height="900"
+            fetchpriority="high"
+            decoding="async"
+          />
         </figure>
       )}
 
@@ -156,11 +181,23 @@ const articleSchema = post ? {
           <div class="related-grid">
             {relatedPosts.map((item: any) => {
               const itemImage = imageUrl(item.mainImage, 640);
+              const itemImageSrcSet = imageSrcSet(item.mainImage, [320, 480, 640, 800]);
               return (
                 <article class="related-card">
                   <a class="related-image" href={`/${item.slug}/`}>
                     {itemImage
-                      ? <img src={itemImage} alt={item.mainImage?.alt || item.title} loading="lazy" />
+                      ? (
+                        <img
+                          src={itemImage}
+                          srcset={itemImageSrcSet}
+                          sizes="(max-width: 700px) 100vw, 340px"
+                          alt={item.mainImage?.alt || item.title}
+                          width="640"
+                          height="400"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )
                       : <span aria-hidden="true" />}
                   </a>
                   {item.category && <p class="related-category">{item.category.title}</p>}
