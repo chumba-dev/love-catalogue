@@ -14,28 +14,20 @@ import MainLayout from "../layouts/MainLayout.astro";
       </form>
       <div class="search-filter-row">
         <label for="search-category">Filter by category</label>
-        <select id="search-category" disabled>
-          <option value="">All categories</option>
-        </select>
+        <select id="search-category"><option value="">All categories</option></select>
         <button id="search-clear" class="search-clear" type="button">Clear search</button>
       </div>
     </div>
   </section>
   <section class="search-shell search-content">
-    <p id="search-status" class="search-status" aria-live="polite" role="status">Enter a keyword or phrase to search published articles.</p>
+    <p id="search-status" class="search-status" aria-live="polite" role="status">Loading categories...</p>
     <div id="search-results" class="search-results"></div>
   </section>
   <script>
     type SearchPost = {
-      title?: string;
-      slug?: string;
-      excerpt?: string;
-      publishedAt?: string;
-      category?: { title?: string };
-      author?: { name?: string };
-      tags?: { title?: string }[];
+      title?: string; slug?: string; excerpt?: string; publishedAt?: string;
+      category?: { title?: string }; author?: { name?: string }; tags?: { title?: string }[];
     };
-
     const form = document.querySelector<HTMLFormElement>("#search-form");
     const input = document.querySelector<HTMLInputElement>("#search-query");
     const categorySelect = document.querySelector<HTMLSelectElement>("#search-category");
@@ -51,40 +43,30 @@ import MainLayout from "../layouts/MainLayout.astro";
       const date = new Date(value);
       return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
     };
-
     function updateUrl(query: string, category: string) {
       const url = new URL(window.location.href);
-      if (query) url.searchParams.set("q", query);
-      else url.searchParams.delete("q");
-      if (category) url.searchParams.set("category", category);
-      else url.searchParams.delete("category");
+      if (query) url.searchParams.set("q", query); else url.searchParams.delete("q");
+      if (category) url.searchParams.set("category", category); else url.searchParams.delete("category");
       window.history.replaceState({}, "", url);
     }
-
     function renderResults(query: string, category: string) {
       if (!results || !status) return;
       results.replaceChildren();
       const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
-      if (!terms.length) {
-        status.textContent = "Enter a keyword or phrase to search published articles.";
+      if (!terms.length && !category) {
+        status.textContent = "Enter a keyword or choose a category to search published articles.";
         return;
       }
-
       const matches = posts.filter((post) => {
         const searchable = normalize([
-          post.title || "",
-          post.excerpt || "",
-          post.category?.title || "",
-          post.author?.name || "",
+          post.title || "", post.excerpt || "", post.category?.title || "", post.author?.name || "",
           ...(post.tags || []).map((tag) => tag.title || "")
         ].join(" "));
         return terms.every((term) => searchable.includes(term)) && (!category || post.category?.title === category);
       });
-
       status.textContent = matches.length
         ? `${matches.length} ${matches.length === 1 ? "article" : "articles"} found.`
-        : "No matching articles. Try different keywords or clear the category filter.";
-
+        : "No matching articles. Try different keywords or choose another category.";
       for (const post of matches) {
         const article = document.createElement("article");
         article.className = "search-result-card";
@@ -108,17 +90,15 @@ import MainLayout from "../layouts/MainLayout.astro";
         results.append(article);
       }
     }
-
     async function loadIndex() {
       if (loaded) return;
-      if (status) status.textContent = "Loading articles...";
+      if (status) status.textContent = "Loading articles and categories...";
       const response = await fetch("/search-index.json", { headers: { Accept: "application/json" } });
       if (!response.ok) throw new Error(`Search index request failed (${response.status})`);
       const data: unknown = await response.json();
       if (!Array.isArray(data)) throw new Error("Search index response is invalid");
       posts = data as SearchPost[];
       loaded = true;
-
       const categories = [...new Set(posts.map((post) => post.category?.title).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b));
       if (categorySelect) {
         categorySelect.replaceChildren(new Option("All categories", ""));
@@ -126,17 +106,11 @@ import MainLayout from "../layouts/MainLayout.astro";
         categorySelect.disabled = false;
       }
     }
-
     async function searchFromUrl() {
       const params = new URLSearchParams(window.location.search);
       const query = params.get("q") || "";
       const category = params.get("category") || "";
       if (input) input.value = query;
-      if (!query.trim()) {
-        if (results) results.replaceChildren();
-        if (status) status.textContent = "Enter a keyword or phrase to search published articles.";
-        return;
-      }
       try {
         await loadIndex();
         if (categorySelect) categorySelect.value = category;
@@ -145,28 +119,24 @@ import MainLayout from "../layouts/MainLayout.astro";
         if (status) status.textContent = "Search is temporarily unavailable. Please try again later.";
       }
     }
-
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       updateUrl(input?.value.trim() || "", categorySelect?.value || "");
       await searchFromUrl();
     });
-
     categorySelect?.addEventListener("change", () => {
       const query = input?.value.trim() || "";
       updateUrl(query, categorySelect.value);
-      if (query) renderResults(query, categorySelect.value);
+      renderResults(query, categorySelect.value);
     });
-
     clearButton?.addEventListener("click", () => {
       if (input) input.value = "";
       if (categorySelect) categorySelect.value = "";
       updateUrl("", "");
       if (results) results.replaceChildren();
-      if (status) status.textContent = "Enter a keyword or phrase to search published articles.";
+      if (status) status.textContent = "Enter a keyword or choose a category to search published articles.";
       input?.focus();
     });
-
     window.addEventListener("popstate", searchFromUrl);
     searchFromUrl();
   </script>
