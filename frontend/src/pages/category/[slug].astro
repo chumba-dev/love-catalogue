@@ -82,7 +82,7 @@ const featuredDate = featuredPost?.publishedAt
                 <p class="category-section-label">More to read</p>
                 <h2 id="category-articles-title">Latest {categoryTitle} Articles</h2>
               </div>
-              <div class="category-article-grid">
+              <div class="category-article-grid" data-paginated-grid data-page-size="9">
                 {remainingPosts.map((post: any) => <ArticleCard post={post} />)}
               </div>
             </section>
@@ -97,4 +97,7 @@ const featuredDate = featuredPost?.publishedAt
       )}
     </div>
   </div>
+  <script>
+    import "../../scripts/archive-pagination";
+  </script>
 </MainLayout>
