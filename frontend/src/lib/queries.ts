@@ -21,7 +21,10 @@ export const relatedPostsQuery = `*[
   _type == "post" &&
   defined(publishedAt) &&
   _id != $currentId &&
-  references($categoryId)
+  (
+    ($categoryId != "" && references($categoryId)) ||
+    ($authorId != "" && references($authorId))
+  )
 ] | order(publishedAt desc)[0...3]{
   _id, title, "slug": slug.current, excerpt, mainImage,
   "category": category->{title, "slug": slug.current}
