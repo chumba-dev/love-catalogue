@@ -1,0 +1,18 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+const contactEmail = "hello@example.com";
+---
+<MainLayout title="Contact | Love Catalogue" description="Contact Love Catalogue with questions, feedback or editorial suggestions.">
+  <article class="page-shell">
+    <nav class="article-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Contact</span></nav>
+    <header class="article-header">
+      <p class="article-category">Get in touch</p>
+      <h1>Contact Love Catalogue</h1>
+      <p class="article-excerpt">Send questions, feedback or suggestions about the site and its content.</p>
+    </header>
+    <div class="prose-content article-content">
+      <p>Email us at <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p>
+      <p>This is a temporary contact address. It will be replaced with the site’s domain email when the domain is ready.</p>
+    </div>
+  </article>
+</MainLayout>
