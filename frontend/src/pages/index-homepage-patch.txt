@@ -1,0 +1,16 @@
+HOMEPAGE TARGETED PATCH
+
+File: frontend/src/pages/index.astro
+
+Immediately after:
+const featured = [...featuredPosts, ...additionalPosts].slice(0, 5);
+
+Add:
+const firstFeaturedImage = featured[0]?.mainImage;
+const preloadImage = firstFeaturedImage ? imageUrl(firstFeaturedImage, 1800) : "";
+const preloadImageSrcSet = firstFeaturedImage ? imageSrcSet(firstFeaturedImage, [640, 960, 1280, 1600, 1800]) : "";
+
+Replace the opening MainLayout tag with:
+<MainLayout title="Love Catalogue | Love, Dating & Relationships" description="Thoughtful articles about love, dating, relationships and meaningful connections." preloadImage={preloadImage} preloadImageSrcSet={preloadImageSrcSet}>
+
+Do not replace the rest of index.astro. Keep the existing first slide loading="eager" and fetchpriority="high" attributes.
