@@ -9,6 +9,9 @@ const posts = sanityConfigured ? await sanityFetch<any[]>(homePostsQuery).catch(
 const featuredPosts = sanityConfigured ? await sanityFetch<any[]>(featuredPostsQuery).catch(() => []) : [];
 const additionalPosts = posts.filter(post => !featuredPosts.some(item => item._id === post._id));
 const featured = [...featuredPosts, ...additionalPosts].slice(0, 5);
+const firstFeaturedImage = featured[0]?.mainImage;
+const preloadImage = firstFeaturedImage ? imageUrl(firstFeaturedImage, 1800) : "";
+const preloadImageSrcSet = firstFeaturedImage ? imageSrcSet(firstFeaturedImage, [640, 960, 1280, 1600, 1800]) : "";
 
 const categorySections = [
   { title: "Relationships", slug: "relationships", description: "Thoughtful reads about building healthy connections." },
@@ -19,7 +22,7 @@ const categorySections = [
   posts: posts.filter(post => post.category?.slug === category.slug).slice(0, 3),
 }));
 ---
-<MainLayout title="Love Catalogue | Love, Dating & Relationships" description="Thoughtful articles about love, dating, relationships and meaningful connections.">
+<MainLayout title="Love Catalogue | Love, Dating & Relationships" description="Thoughtful articles about love, dating, relationships and meaningful connections." preloadImage={preloadImage} preloadImageSrcSet={preloadImageSrcSet}>
   <section class="featured-section" aria-label="Featured articles">
     <div class="featured-shell">
       {featured.length ? (
