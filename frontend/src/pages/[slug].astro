@@ -43,6 +43,7 @@ const cover = post ? imageUrl(post.mainImage, 1600) : "";
 const coverSrcSet = post
   ? imageSrcSet(post.mainImage, [640, 960, 1280, 1600, 1920])
   : "";
+const coverSizes = "(max-width: 700px) 100vw, 1000px";
 const authorImage = post?.author?.image ? imageUrl(post.author.image, 160) : "";
 const authorImageSrcSet = post?.author?.image
   ? imageSrcSet(post.author.image, [96, 160, 240])
@@ -121,6 +122,9 @@ const articleSchema = post ? {
   ogType={post ? "article" : "website"}
   ogImage={cover}
   structuredData={articleSchema}
+  preloadImage={post ? cover : undefined}
+  preloadImageSrcSet={post ? coverSrcSet : undefined}
+  preloadImageSizes={coverSizes}
 >
   {post ? (
     <article class="article-shell">
@@ -172,12 +176,13 @@ const articleSchema = post ? {
           <img
             src={cover}
             srcset={coverSrcSet}
-            sizes="(max-width: 700px) 100vw, 1000px"
+            sizes={coverSizes}
             alt={post.imageAlt || post.title}
             width="1600"
             height="900"
             fetchpriority="high"
             decoding="async"
+            loading="eager"
           />
         </figure>
       )}

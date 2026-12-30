@@ -29,11 +29,19 @@ const featuredImage = featuredPost?.mainImage ? imageUrl(featuredPost.mainImage,
 const featuredImageSrcSet = featuredPost?.mainImage
   ? imageSrcSet(featuredPost.mainImage, [480, 720, 960, 1200, 1600])
   : "";
+const featuredImageSizes = "(max-width: 700px) 100vw, 560px";
 const featuredDate = featuredPost?.publishedAt
   ? new Date(featuredPost.publishedAt).toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric" })
   : "";
 ---
-<MainLayout title={`${categoryTitle} | Love Catalogue`} description={pageDescription} canonicalUrl={`${siteUrl}/category/${slug}/`}>
+<MainLayout
+  title={`${categoryTitle} | Love Catalogue`}
+  description={pageDescription}
+  canonicalUrl={`${siteUrl}/category/${slug}/`}
+  preloadImage={featuredImage || undefined}
+  preloadImageSrcSet={featuredImageSrcSet || undefined}
+  preloadImageSizes={featuredImageSizes}
+>
   <div class="category-page">
     <header class="category-hero">
       <div class="category-hero-inner">
@@ -57,12 +65,13 @@ const featuredDate = featuredPost?.publishedAt
                   <img
                     src={featuredImage}
                     srcset={featuredImageSrcSet}
-                    sizes="(max-width: 700px) 100vw, 560px"
+                    sizes={featuredImageSizes}
                     alt={featuredPost.mainImage?.alt || featuredPost.title}
                     width="1200"
                     height="675"
                     fetchpriority="high"
                     decoding="async"
+                    loading="eager"
                   />
                 )
                 : <span aria-hidden="true" />}
