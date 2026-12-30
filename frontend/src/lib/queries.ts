@@ -65,9 +65,16 @@ export const tagBySlugQuery = `*[_type == "tag" && slug.current == $slug][0]{
   }
 }`;
 
-export const searchIndexQuery = `*[_type == "post" && defined(publishedAt)] | order(publishedAt desc){
-  title, "slug": slug.current, excerpt, publishedAt,
+export const searchIndexQuery = `*[
+  _type == "post" &&
+  defined(publishedAt) &&
+  defined(slug.current)
+] | order(publishedAt desc){
+  title,
+  "slug": slug.current,
+  excerpt,
+  publishedAt,
   "category": category->{title},
   "author": author->{name},
-  "tags": tags[]->{title}
+  "tags": tags[0...8]->{title}
 }`;
